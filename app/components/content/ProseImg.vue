@@ -1,7 +1,7 @@
 <template>
   <img
     loading="lazy"
-    :src="src"
+    :src="readingImage(src)"
     :alt="resolvedAlt"
     class="max-w-full h-auto"
   >

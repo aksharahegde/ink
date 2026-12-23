@@ -45,7 +45,7 @@
     <div v-if="coverImage && !isBookMode" class="max-w-3xl mx-auto px-4 mt-10">
       <div class="flex justify-center">
         <img
-          :src="coverImage"
+          :src="readingImage(coverImage)"
           :alt="story?.title ?? 'Story cover'"
           class="max-w-full max-h-[80vh] w-auto h-auto"
           loading="eager"
