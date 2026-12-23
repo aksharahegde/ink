@@ -99,7 +99,6 @@ export default defineNuxtConfig({
     "/": { prerender: true },
     "/about": { prerender: true },
     "/stories": { prerender: true },
-    "/stories/[slug]": { prerender: true },
     "/ws/**": { prerender: false },
     "/thumbs/**": { headers: { "cache-control": webpCacheControl } },
     "/reading/**": { headers: { "cache-control": webpCacheControl } },
