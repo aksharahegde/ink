@@ -62,5 +62,5 @@ const props = defineProps<{
   };
 }>();
 
-const coverSrc = computed(() => props.story.meta?.cover ?? props.story.cover ?? "");
+const coverSrc = computed(() => storyThumb(props.story));
 </script>

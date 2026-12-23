@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Build 1200x630 social cards (public/og/stories/<slug>.jpg) from each story's
-// cover. Covers are mostly portrait, and link previews crop to ~1.91:1, so the
+// Build two images from each story's cover: a small WebP for story lists
+// (public/thumbs/<slug>.webp) and a 1200x630 social card
+// (public/og/stories/<slug>.jpg).
+// Covers are mostly portrait, and link previews crop to ~1.91:1, so the
 // whole cover is centred over a blurred, darkened copy of itself instead.
 
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,11 +13,23 @@ import sharp from "sharp";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const storiesDir = join(root, "content/stories");
 const outDir = join(root, "public/og/stories");
+const thumbsDir = join(root, "public/thumbs");
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 30;
+// 2x the largest slot, the 120x184 bookshelf cover. Bump if a slot grows.
+const THUMB = { width: 256, height: 384, fit: "outside", withoutEnlargement: true };
+
+const isFresh = (target, source) => {
+  try {
+    return statSync(target).mtimeMs >= statSync(source).mtimeMs;
+  } catch {
+    return false; // Target missing: generate it.
+  }
+};
 
 mkdirSync(outDir, { recursive: true });
+mkdirSync(thumbsDir, { recursive: true });
 
 for (const file of readdirSync(storiesDir).filter((f) => f.endsWith(".md"))) {
   const slug = file.replace(/\.md$/, "");
@@ -24,12 +38,15 @@ for (const file of readdirSync(storiesDir).filter((f) => f.endsWith(".md"))) {
   if (!cover) continue;
 
   const source = join(root, "public", cover);
-  const target = join(outDir, `${slug}.jpg`);
-  try {
-    if (statSync(target).mtimeMs >= statSync(source).mtimeMs) continue;
-  } catch {
-    // Target missing: generate it.
+
+  const thumb = join(thumbsDir, `${slug}.webp`);
+  if (!isFresh(thumb, source)) {
+    await sharp(source).resize(THUMB).webp({ quality: 75 }).toFile(thumb);
+    console.log(`thumb: ${slug}`);
   }
+
+  const target = join(outDir, `${slug}.jpg`);
+  if (isFresh(target, source)) continue;
 
   const background = await sharp(source)
     .resize(WIDTH, HEIGHT, { fit: "cover" })
