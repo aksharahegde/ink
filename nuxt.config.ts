@@ -78,6 +78,15 @@ export default defineNuxtConfig({
       subsets: ["latin"],
     },
   },
+  content: {
+    build: {
+      markdown: {
+        // Stories have no highlighted code. Leaving it on adds a <style> that
+        // nuxt-seo-utils minifies in prerendered HTML, breaking hydration.
+        highlight: false,
+      },
+    },
+  },
   hub: {
     database: true,
   },
