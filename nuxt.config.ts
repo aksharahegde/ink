@@ -38,7 +38,20 @@ export default defineNuxtConfig({
     // /_nuxt/* holds scripts kept from builds before the move to /_ink/.
     // Serve WebP images as static files. Nitro lists assets one by one and Pages caps
     // the list at 100 rules, so without the wildcard most would hit the Worker.
-    cloudflare: { pages: { routes: { exclude: ["/thumbs/*", "/reading/*", "/_nuxt/*"] } } },
+    cloudflare: {
+      pages: { routes: { exclude: ["/thumbs/*", "/reading/*", "/_nuxt/*"] } },
+      // Nuxt Content queries this at runtime for pages that aren't prerendered. It has to
+      // be set here: the wrangler.json Nitro generates replaces the dashboard's bindings.
+      wrangler: {
+        d1_databases: [
+          {
+            binding: "DB",
+            database_name: "hegdeheartbeats",
+            database_id: "3fc6f2a6-dfd7-4020-bab5-4396c051bce0",
+          },
+        ],
+      },
+    },
     experimental: {
       websocket: true,
     },
