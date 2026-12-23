@@ -175,7 +175,9 @@ export default defineNuxtConfig({
     "nitro:config"(nitroConfig) {
       nitroConfig.prerender = nitroConfig.prerender || {};
       const existing = nitroConfig.prerender.routes || [];
-      nitroConfig.prerender.routes = [...new Set([...existing, ...storyRoutes, ...llmRoutes])];
+      // Without a 404.html, Pages answers missing files with the home page and a
+      // 200. For /_nuxt/* that HTML is then cached for a year as if it were the JS.
+      nitroConfig.prerender.routes = [...new Set([...existing, "/404.html", ...storyRoutes, ...llmRoutes])];
     },
   },
   robots: {
