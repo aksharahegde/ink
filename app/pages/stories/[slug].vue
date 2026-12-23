@@ -105,13 +105,18 @@ const shareUrl = computed(() => {
   return base ? `${base.replace(/\/$/, "")}${path}` : (typeof window !== "undefined" ? window.location.href : path);
 });
 
-const { data: story } = await useAsyncData(
+const { data: story, error: storyError } = await useAsyncData(
   `story-${route.params.slug}`,
   () =>
     queryCollection("stories")
       .path(route.path as string)
       .first()
 );
+
+// A failed query is not a missing story, so only an empty result is a 404.
+if (!story.value && !storyError.value) {
+  throw createError({ statusCode: 404, statusMessage: "Story not found", fatal: true });
+}
 
 const { data: allSummaries } = await useAsyncData("summary-all", () =>
   queryCollection("summary").all()
