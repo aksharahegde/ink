@@ -35,9 +35,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   nitro: {
     preset: "cloudflare_pages",
+    // /_nuxt/* holds scripts kept from builds before the move to /_ink/.
     // Serve WebP images as static files. Nitro lists assets one by one and Pages caps
     // the list at 100 rules, so without the wildcard most would hit the Worker.
-    cloudflare: { pages: { routes: { exclude: ["/thumbs/*", "/reading/*"] } } },
+    cloudflare: { pages: { routes: { exclude: ["/thumbs/*", "/reading/*", "/_nuxt/*"] } } },
     experimental: {
       websocket: true,
     },
@@ -110,6 +111,9 @@ export default defineNuxtConfig({
     "/stories/**/*.md": { prerender: true },
   },
   app: {
+    // Some browsers cached the home page's HTML under the old /_nuxt/ script
+    // URLs for a year (see /404.html below). A new folder bypasses those copies.
+    buildAssetsDir: "/_ink/",
     head: {
       htmlAttrs: {
         lang: "en",
@@ -176,7 +180,7 @@ export default defineNuxtConfig({
       nitroConfig.prerender = nitroConfig.prerender || {};
       const existing = nitroConfig.prerender.routes || [];
       // Without a 404.html, Pages answers missing files with the home page and a
-      // 200. For /_nuxt/* that HTML is then cached for a year as if it were the JS.
+      // 200. For scripts that HTML is then cached for a year as if it were the JS.
       nitroConfig.prerender.routes = [...new Set([...existing, "/404.html", ...storyRoutes, ...llmRoutes])];
     },
   },
