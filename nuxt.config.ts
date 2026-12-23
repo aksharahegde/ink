@@ -26,6 +26,10 @@ const storySitemapUrls = storyRoutes.map((loc) => ({
 
 const siteUrl = process.env.BASE_URL || "https://ink.akshara.dev";
 
+// Not immutable: these filenames stay the same when an image is replaced.
+// Fresh for a day, then served from cache while the browser checks for updates.
+const webpCacheControl = "public, max-age=86400, stale-while-revalidate=2592000";
+
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
@@ -78,6 +82,15 @@ export default defineNuxtConfig({
       subsets: ["latin"],
     },
   },
+  content: {
+    build: {
+      markdown: {
+        // Stories have no highlighted code. Leaving it on adds a <style> that
+        // nuxt-seo-utils minifies in prerendered HTML, breaking hydration.
+        highlight: false,
+      },
+    },
+  },
   hub: {
     database: true,
   },
@@ -87,6 +100,8 @@ export default defineNuxtConfig({
     "/stories": { prerender: true },
     "/stories/[slug]": { prerender: true },
     "/ws/**": { prerender: false },
+    "/thumbs/**": { headers: { "cache-control": webpCacheControl } },
+    "/reading/**": { headers: { "cache-control": webpCacheControl } },
     "/llms.txt": { prerender: true },
     "/llms-full.txt": { prerender: true },
     "/index.md": { prerender: true },
