@@ -9,10 +9,10 @@
   >
     <template v-if="hasCover">
       <img
+        loading="lazy"
         :src="coverSrc"
         :alt="`Cover: ${story.title}`"
         class="bookshelf-book-cover-img"
-        loading="lazy"
       />
       <span class="bookshelf-book-cover-title font-serif">
         {{ story.title }}

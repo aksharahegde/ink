@@ -140,7 +140,7 @@ const { data: stories } = await useAsyncData("stories", () =>
 );
 
 const { data: storiesFull } = await useAsyncData("home-stories-full", () =>
-  queryCollection("stories").all()
+  queryCollection("stories").select("slug", "author").all()
 );
 
 const config = useRuntimeConfig();
