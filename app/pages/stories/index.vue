@@ -86,7 +86,7 @@ const { data: summaries } = await useAsyncData("stories-summary", () =>
 );
 
 const { data: stories } = await useAsyncData("stories-full", () =>
-  queryCollection("stories").all()
+  queryCollection("stories").select("slug", "author").all()
 );
 
 function getSlug(s: unknown): string {

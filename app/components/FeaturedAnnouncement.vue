@@ -39,10 +39,10 @@
         >
           <img
             v-if="story.meta?.cover ?? story.cover"
+            loading="lazy"
             :src="story.meta?.cover ?? story.cover"
             :alt="story.title"
             class="w-full h-full object-cover"
-            loading="lazy"
             width="96"
             height="128"
             style="filter: sepia(0.05);"

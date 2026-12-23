@@ -1,13 +1,15 @@
 <template>
   <img
+    loading="lazy"
     :src="src"
     :alt="resolvedAlt"
     class="max-w-full h-auto"
-    loading="lazy"
   >
 </template>
 
 <script setup lang="ts">
+// Keep loading before :src in the template: Vue sets attributes in order, and
+// setting src first starts an eager fetch.
 const props = defineProps<{
   src: string;
   alt?: string;
