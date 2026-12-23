@@ -31,9 +31,9 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   nitro: {
     preset: "cloudflare_pages",
-    // Serve thumbs as static files. Nitro lists assets one by one and Pages caps
+    // Serve WebP images as static files. Nitro lists assets one by one and Pages caps
     // the list at 100 rules, so without the wildcard most would hit the Worker.
-    cloudflare: { pages: { routes: { exclude: ["/thumbs/*"] } } },
+    cloudflare: { pages: { routes: { exclude: ["/thumbs/*", "/reading/*"] } } },
     experimental: {
       websocket: true,
     },

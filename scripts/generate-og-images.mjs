@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Build two images from each story's cover: a small WebP for story lists
+// Build a reading-size WebP of every story image
+// (public/reading/stories/<path>.webp, extension appended), plus two images from
+// each story's cover: a small WebP for story lists
 // (public/thumbs/<slug>.webp) and a 1200x630 social card
 // (public/og/stories/<slug>.jpg).
 // Covers are mostly portrait, and link previews crop to ~1.91:1, so the
@@ -14,11 +16,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const storiesDir = join(root, "content/stories");
 const outDir = join(root, "public/og/stories");
 const thumbsDir = join(root, "public/thumbs");
+const readingDir = join(root, "public/reading/stories");
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PADDING = 30;
 // 2x the largest slot, the 120x184 bookshelf cover. Bump if a slot grows.
 const THUMB = { width: 256, height: 384, fit: "outside", withoutEnlargement: true };
+
+// 2x the 680px reading column.
+const READING = { width: 1360, withoutEnlargement: true };
 
 const isFresh = (target, source) => {
   try {
@@ -30,6 +36,16 @@ const isFresh = (target, source) => {
 
 mkdirSync(outDir, { recursive: true });
 mkdirSync(thumbsDir, { recursive: true });
+
+const imagesDir = join(root, "public/stories");
+for (const image of readdirSync(imagesDir, { recursive: true }).filter((f) => /\.(png|jpe?g)$/i.test(f))) {
+  const source = join(imagesDir, image);
+  const target = join(readingDir, `${image}.webp`);
+  if (isFresh(target, source)) continue;
+  mkdirSync(dirname(target), { recursive: true });
+  await sharp(source).resize(READING).webp({ quality: 75 }).toFile(target);
+  console.log(`reading: ${image}`);
+}
 
 for (const file of readdirSync(storiesDir).filter((f) => f.endsWith(".md"))) {
   const slug = file.replace(/\.md$/, "");
