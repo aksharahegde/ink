@@ -80,11 +80,6 @@
         :stories="allSummaries"
       />
     </div>
-
-    <!-- Not found -->
-    <div v-if="!story" class="max-w-[680px] mx-auto px-4 py-16 text-center" style="color: var(--ink-muted);">
-      Story not found
-    </div>
   </div>
 </template>
 
@@ -114,8 +109,12 @@ const { data: story, error: storyError } = await useAsyncData(
 );
 
 // A failed query is not a missing story, so only an empty result is a 404.
-if (!story.value && !storyError.value) {
-  throw createError({ statusCode: 404, statusMessage: "Story not found", fatal: true });
+if (!story.value) {
+  throw createError(
+    storyError.value
+      ? { statusCode: 500, statusMessage: "Could not load story", fatal: true }
+      : { statusCode: 404, statusMessage: "Story not found", fatal: true }
+  );
 }
 
 const { data: allSummaries } = await useAsyncData("summary-all", () =>
