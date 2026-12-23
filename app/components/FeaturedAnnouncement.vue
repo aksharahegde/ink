@@ -38,9 +38,9 @@
           :aria-label="`Read: ${story.title}`"
         >
           <img
-            v-if="story.meta?.cover ?? story.cover"
+            v-if="storyThumb(story)"
             loading="lazy"
-            :src="story.meta?.cover ?? story.cover"
+            :src="storyThumb(story)"
             :alt="story.title"
             class="w-full h-full object-cover"
             width="96"

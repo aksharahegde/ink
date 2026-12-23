@@ -51,9 +51,7 @@ const slug = computed(
   () => props.story.meta?.slug ?? props.story.slug ?? ""
 );
 
-const coverSrc = computed(
-  () => props.story.meta?.cover ?? props.story.cover ?? ""
-);
+const coverSrc = computed(() => storyThumb(props.story));
 
 const hasCover = computed(() => Boolean(coverSrc.value));
 

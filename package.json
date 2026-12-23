@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/generate-og-images.mjs && nuxi build",
     "deploy": "bun run build && wrangler pages deploy dist --project-name=hegdeheartbeats --branch=main",
-    "dev": "nuxi dev",
+    "dev": "node scripts/generate-og-images.mjs && nuxi dev",
     "generate": "node scripts/generate-og-images.mjs && nuxi generate",
     "preview": "npx wrangler --cwd dist pages dev",
     "postinstall": "nuxi prepare"
